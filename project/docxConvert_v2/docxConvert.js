@@ -369,7 +369,9 @@ function loadOutputFields(htmlOrElem) { // 11.12.26
         let name = vr[1]; // "A"
         let varText = vr[0]; //{{{A}}}
         let tag = "span";
+        console.log(name)
         if (db.summTitles.includes(name)) { continue }
+        console.log(varText)
         if (getInput(name)?.tagName === "TEXTAREA") { tag = "div" }
         let fill = `<${tag} data-output="${name}">${varText}</${tag}>`;
         let patt = new RegExp(varText.replace(/[{}()\[\]\-.*?!:$/\\|]/g,"\\$&"),"g");
