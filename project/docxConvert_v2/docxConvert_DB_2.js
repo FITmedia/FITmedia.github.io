@@ -218,7 +218,6 @@ db = {
             let taxAuth = getInput("Tax Authority");
             let taxYear = getInput("Tax Year");
             let ms = val.match(/\*([\d\-]{4,10})(?: \- \d{8}|) \- ([A-Z]+)\/(\d{2})/);
-            console.log(ms)
             let tinTxt = ms ? ms[1] : null;
             tinTxt = tinTxt.length === 10 ? tinTxt : `XXX-XX-${tinTxt}`;
             let authTxt = ms ? ms[2] : null;
@@ -256,7 +255,10 @@ db = {
             let taxFormTitle = getInput("Tax Form Title");
             if (!taxFormVal || !taxFormTitle) { return val }
             let title = db.formNames[taxFormVal];
-            if (!title) { return console.log(`'${taxFormVal}' not found in db.formNames.`) }
+            if (!title) {
+                console.log(`'${taxFormVal}' not found in db.formNames.`)
+                return val;
+            }
             title = title.replace(/^[^,]+, */,"");
             taxFormTitle.value = title;
             //taxFormTitle dispatch "focusout"?
@@ -295,11 +297,6 @@ db = {
             }
             return num;
         },
-        /*"Notice Number": (val) => {
-            updateNoticeType(val);
-            fixAligns();
-            return val;
-        },*/
         "Notice Type": (val,e) => {
             let types = db.noticeTypes;
             let num = getInput("Notice Number").value;
@@ -330,22 +327,6 @@ db = {
             }
             return val;
         },
-       /* "Notice Type": (val) => {
-            let type = db.summData["Notice Type"];
-            let num = db.summData["Notice Number"];
-            let typeField = noticeType;
-            let numField = noticeNumber;
-            if (type.match(/n.?a/i) && num.match(/n.?a/i)) {
-                val = "{{{Notice Type}}}";
-            } else if (!type.match(/n.?a/i) && num.match(/n.?a/i)) {
-                val = type;
-            } else if (type.match(/n.?a/i) && !num.match(/n.?a/i)) {
-                val = num;
-            } else if (!type.match(/n.?a/i) && !num.match(/n.?a/i)) {
-                val = type + `</span></p><p style="text-align: justify;"><span style="font-family:Calibri; font-size: 12pt; font-weight: bold">NOTICE NUMBER:\t\t${num}`;
-            }
-            return val;
-        },*/
         "Notice Date": (val,e) => {
             if (e?.type === "keyup") { return }
             if (!val) { return }
@@ -522,24 +503,6 @@ db = {
             }
             return val;
         },
-        /*"Pre-Consult Review": (val) => {
-            let indicates = val.match(/^- Notice (indicates .+?)$/m) || "";
-            if (indicates !== "") {
-                indicates = indicates[1];
-                //indicates = fillValues(indicates,"inputs"); // changes {{{}}} before data-output
-                let indHTML = loadOutputFields(indicates);
-                let noticeIndicates = document?.getElementById("noticeIndicates") || null;
-                //pcw.value = pcw.value.replace(/^- Notice indicates/m,`- Notice ${indicates}`);
-                if (noticeIndicates) {
-                    noticeIndicates.innerHTML = indHTML;
-                }
-                //console.log(pcw.value)
-            }
-            let notes = textToHTML(val, {isTemporary: false, doubleSpace: false});
-            //let notes = val?.replace(/(\n)+/g, `</span></p><p style="text-align: justify;"><span style="font-family:Calibri; font-size: 12pt;">`);
-            return notes //`<p style="text-align: both;"><span style="font-family:Calibri; font-size: 12pt;">${notes}</span></p>`
-            + `<p style="text-align: both;"><span style="font-family:Calibri; font-size: 12pt;">${signDate("jklueck")}</span></p>`;
-        },*/
         "Pre-Consult Review": (val) => { //10.28.26
             let indicates = val.match(/^- Notice (indicates .+?)$/m) || "";
             let pcw = getInput("Pre-Consult Review");
