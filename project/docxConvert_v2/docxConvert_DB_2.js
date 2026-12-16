@@ -1036,7 +1036,7 @@ db = {
             } else if (tpTIN?.length === 10) {
                 closing = db.templates["Closing Business"]();
             }
-            return `<section data-template="Closing"><p style="text-align: justify;"><span style="font-family:Calibri; font-size: 12pt;">If you are aware of any additional information needed to complete this matter, please reach out as soon as possible. Thank you for your help in resolving this matter.</span></p><br>
+            return `<section data-template="Closing"><p style="text-align: justify;"><span style="font-family:Calibri; font-size: 12pt;">If you are aware of any additional information needed to complete this matter, please reach out as soon as possible. Thank you for your help in resolving this issue.</span></p><br>
             <p style="text-align: justify;"><span style="font-family:Calibri; font-size: 12pt;">Sincerely,</span></p><br>
             ${closing}</section>`;
         },
