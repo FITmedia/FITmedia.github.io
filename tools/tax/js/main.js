@@ -300,7 +300,7 @@ function srch(elem) {
   }
   var encode = encodeURI(search);
   elem.value = "";
-  var url = "https://www.google.com/search?q=" + encode;
+  var url = "https://www.google.com/search?q=" + encode + "&udm=14; // strict "web" filter search
   window.open(url);
   //location = url;
 }
