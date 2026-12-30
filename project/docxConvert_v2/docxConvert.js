@@ -1399,9 +1399,9 @@ function handleSSNNotes(ssnStatus) {
     }
     let repl = replace(ssnStatus1,ssnStatus2);
     pcwField.value = pcwText.replace(patt,repl);
-    if (ssnStatus1 === "N") {
+    /*if (ssnStatus1 === "N") {
         caseField.value = caseText.replace(/\*\d{4}(?!\d)/,"*XXXX");
-    }
+    }*/
 }
 
 function waitFor(selector, options) { // vers 12.16.24
