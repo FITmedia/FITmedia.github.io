@@ -71,34 +71,7 @@ async function fileToHTML() {
 
 document.addEventListener("focusout", (e) => {
     fillOutputs();
-    /*let name = e.target.getAttribute("data-input");
-    if (!name) { return }
-    let inValue = e.target.value;
-    let outValue = inValue;
-    if (inValue === "") {
-        outValue = `{{{${name}}}}`;
-    } else {
-        let value = inValue;
-        value = fixDates(value);
-        value = fixAmounts(value);
-        value = fixPhone(value);
-        inValue = value;
-        outValue = value;
-    }
-    if (db.special[name]) {
-        outValue = db.special[name](inValue) || `{{{${name}}}}`;
-    }
-    db.summData[name] = inValue;
-    e.target.value = inValue;
-    let outs = document.querySelectorAll(`[data-output="${name}"]`);
-    if (!outs) { return }
-    for (let out of outs) {
-        if (isHTML(outValue)) {
-            out.innerHTML = outValue;
-        } else {
-            out.innerText = outValue;
-        }
-    }*/
+    setUnsureStyles();
 });
 
 document.addEventListener("change", (e) => {
