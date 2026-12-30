@@ -1506,7 +1506,7 @@ async function getAssetLastModified(urls) { // 10.2.2026
   return latestDate.toLocaleString();
 }
 
-async function updateVers() { // 10.2.2026
+async function updateVers_old() { // 10.2.2026
     let versElem = document.getElementById("vers");
     let fileUrls = Array.from(document.querySelectorAll('link[rel="stylesheet"], script[src]'))
         .map(el => el.href || el.src)
@@ -1514,4 +1514,19 @@ async function updateVers() { // 10.2.2026
     let lastMod = await getAssetLastModified(fileUrls); //document.lastModified;
     let vers = lastMod.replace(/(\d{2})\/(\d{2})\/\d{2}(\d{2}) (\d{2}):(\d{2}):\d{2}/,"$1.$2.$3t4$5");
     versElem.innerText = vers;
+}
+
+async function updateVers() { // 12.30.2026
+    const el = document.getElementById('vers');
+    try {
+        const res = await fetch(`./version.json?t=${Date.now()}`, {
+            cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Version file missing');
+        const { updated, commit } = await res.json();
+        const formatted = new Date(updated).toLocaleString();
+        el.textContent = `Last updated: ${formatted} (${commit})`;
+    } catch {
+        el.textContent = 'Last updated: unavailable';
+    }
 }
