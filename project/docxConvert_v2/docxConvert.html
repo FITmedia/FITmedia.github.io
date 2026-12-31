@@ -44,8 +44,9 @@
             <br>
             <table>
                 <tbody id="fields">
-                    <tr class="hidden"><td>Portfolio</td><td><input id="pfNumFld" data-input="Portfolio Number" placeholder="Portfolio Number"></td></tr>
-                    <tr class="hidden"><td>Case</td><td><input id="caseNameNum" data-input="Case Name and Number" placeholder="Case Name and Number"></td></tr>
+                    <tr class="hidden"><td>Portfolio</td><td><input id="pfNumFld" data-input="Portfolio Number"></td></tr>
+                    <tr class="hidden"><td>Case</td><td><input id="caseNameNum" data-input="Case Name and Number"></td></tr>
+                    <tr class="hidden"><td>Case/Portfolio</td><td><input id="casePortfolio" data-input="Case/Portfolio"></td></tr>
                     <tr><td>Formatted Summary</td><td><textarea id="summ" data-input="Formatted Summary"></textarea></td></tr>
                     <tr><td>Tax Authority</td><td><input id="taxAuth" data-input="Tax Authority" placeholder="Tax Authority"></td></tr>
                     <tr><td>Tax Year</td><td><input id="taxYear" data-input="Tax Year" placeholder="Tax Year"></td></tr>
@@ -144,8 +145,11 @@
             loadedDoc.innerText = file.name;
         })
     });
+
     submitBtn.addEventListener("click", async (e) => { await fileToHTML() });
+
     saveBtn.addEventListener("click", async (e) => { await htmlToFile("output") });
+
     document.addEventListener("paste", async (e) => {
         if (e.target === caseNameNum && e.target === pfNumFld) {
             navigator.clipboard.readText().then((txt) => {
@@ -157,7 +161,8 @@
                 e.target.value = txt.trim();
             })
         }
-    })
+    });
+
     perspective.addEventListener("change", (e) => {
         //e.preventDefault();
         const data = new FormData(perspective);
@@ -229,7 +234,8 @@
                 pcwField.value = "- "+resp+"\n"+pcwField.value; 
             }  
         }
-    })
+    });
+
     auditRecon.addEventListener("change", (e) => {
         let elem = document.getElementById("banner");
         if (!elem) { return }
@@ -242,6 +248,7 @@
             elem.classList.add("hidden");
         }
     });
+
     abatement.addEventListener("change", (e) => {
         let elem = document.querySelector(`[data-template="RE Section"]`);
         let abateTemp = db.templates["RE Section FTA"]();
@@ -253,20 +260,23 @@
             processHTML(elem, stdTemp);
         }
     });
+
     document.getElementById("numNote").addEventListener("click", (e) => {
         getInput("Notice Type").value = e.target.innerText;
         e.target.classList.add("hidden");
     });
+
     summ.addEventListener("keydown", (e) => { 
         if (e.key !== "Enter") { return }
         e.preventDefault();
         db.summData = getSummaryData(summ.value);
         updateFromSummary();
         setSaveName();
-        updateNoticeType();
+        //updateNoticeType();
         updateOtherItems();
         fileToHTML();
     });
+
     /*primName.addEventListener("paste", (e) => {
         let isBusiness = caseNameNum?.value.match(/\*\d{2}-\d{7}/);
         if (isBusiness) {
@@ -282,6 +292,7 @@
             });
         }
     });*/
+
     nameMerge.addEventListener("paste", async (e) => { 
         navigator.clipboard.readText().then((txt) => {
             nameMergeHandler(txt);
@@ -302,6 +313,7 @@
             }*/
         });
     });
+
     taAddress.addEventListener("keydown", (e) => {
         if (e.key === "|" && e.shiftKey) {
             e.preventDefault();
@@ -313,11 +325,13 @@
             taAddress.value = txt;
         };
     });
+
     taFax.addEventListener("paste", (e) => {
         navigator.clipboard.readText().then((txt) => {
             taFax.value = fixPhone(txt);
         });
     });
+
     taFax.addEventListener("keydown", (e) => {
         if (e.key === "|" && e.shiftKey) {
             e.preventDefault();
@@ -325,6 +339,7 @@
             taFax.value = fixPhone(txt);
         };
     });
+
     docsList.addEventListener("keydown", (e) => {
         if ((e.key === "|" || e.key === "~") && e.shiftKey) {
             e.preventDefault();
@@ -367,6 +382,7 @@
             }
         }
     })
+
     document.addEventListener("keydown", (e) => {
         if (e.key === "|" && e.shiftKey) {
             if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.getAttribute("contenteditable")) {
@@ -376,11 +392,12 @@
             db.summData = getSummaryData(summ.value);
             updateFromSummary();
             setSaveName();
-            updateNoticeType();
+            //updateNoticeType();
             updateOtherItems();
             fileToHTML();
         }
-    })
+    });
+
     /*document.addEventListener("paste", (e) => {
         if (e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") { return }
         navigator.clipboard.readText().then((txt) => {

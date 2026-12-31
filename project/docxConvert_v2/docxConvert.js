@@ -51,7 +51,7 @@ async function fileToHTML() {
     updateNoticeType();
     loadInputFields(html); // create additional inputs, based on {{{}}}
     autoFillFields();
-    updateOtherItems();
+    //updateOtherItems();
     setSaveName();
     output.innerHTML = html;
     html = fillOutputs(output).innerHTML;
@@ -70,6 +70,7 @@ async function fileToHTML() {
 }
 
 document.addEventListener("focusout", (e) => {
+    // TODO: do all "fixing" here?
     fillOutputs();
     setUnsureStyles();
 });
@@ -148,7 +149,7 @@ function updateNoticeType(num) { // 10.20.26
     let faxNote = pcw?.value.match(/^- Fax number in notice\?$/m);
     let taAdd = document.querySelector(`[data-input="TA Address"]`);
     let taFaxNum = document.querySelector(`[data-input="TA Fax"]`);
-    console.log("num = "+num+"\ntype = "+type)
+    console.warn(`updateNoticeType():\nnum = "${num}"\ntype = "${type}"`)
     if (type.trim().match(/^n.?a$/im) || type === num) {
         noticeType.value = ""; // clear out 'n/a' or dupe value
         console.log("Notice Type cleared.")
@@ -156,11 +157,14 @@ function updateNoticeType(num) { // 10.20.26
     let arr = [];
     for (let i in types) {
         let testName = i;
-        let issue = types[i]?.main;
-        let hasFax = types[i]?.hasFax;
-        let ssnStatus = types[i]?.ssnStatus;
+        let issue = types[i]?.main; // basic desc
+        let hasFax = types[i]?.hasFax; // boolean
+        let ssnStatus = types[i]?.ssnStatus; // single letter
+        //console.log(`types["${i}"]?.hasReferNum = ${types[i]?.hasReferNum}`)
         let referNumTxt = types[i]?.hasReferNum ? ` (reference #: {{{Refer Number}}})` : "";
-        referNumTxt = loadOutputFields(referNumTxt);
+        if (referNumTxt !== "") { 
+            referNumTxt = loadOutputFields(referNumTxt);
+        }
         //let ctrlNumTxt = types[i]?.hasControlNum ? ` (reference #: {{{Refer Number}}})` : "";
         let hasExaminerNum = types[i]?.hasExaminerNum;
         let hasExaminerName = types[i]?.hasExaminerName;
@@ -247,7 +251,120 @@ function updateNoticeType(num) { // 10.20.26
     //getSection("Opening").setContents(openTemp);
 }
 
-function loadInputFields(htmlOrElem) { // 11.12.26
+function updateNoticeType_new(num) { // 12.2.26
+    num = num || noticeNumber?.value; // give input value priority
+    let type = noticeType?.value;
+    let types = db.noticeTypes;
+    //console.log(type)
+    let pcw = getInput("Pre-Consult Review");
+    let indicates = pcw?.value.match(/^- Notice (indicates .+?)$/m) || "";
+    let faxNote = pcw?.value.match(/^- Fax number in notice\?$/m);
+    let taAdd = document.querySelector(`[data-input="TA Address"]`);
+    let taFaxNum = document.querySelector(`[data-input="TA Fax"]`);
+    console.log("num = "+num+"\ntype = "+type)
+    if (type.trim().match(/^n.?a$/im) || type === num) {
+        noticeType.value = ""; // clear out 'n/a' or dupe value
+        console.log("Notice Type cleared.")
+    }
+    //let arr = [];
+    let i = num;
+    if (!types[i]) {
+        i = num.toUpperCase();
+        if (!types[i]) { return }
+    }
+    //for (let i in types) {
+        //let testName = i;
+        let issue = types[i]?.main; // basic desc
+        if (!issue) { return }
+        let hasFax = types[i]?.hasFax; // boolean
+        let ssnStatus = types[i]?.ssnStatus; // single letter
+        //console.log(`types["${i}"]?.hasReferNum = ${types[i]?.hasReferNum}`)
+        let referNumTxt = types[i]?.hasReferNum || "";
+        if (referNumTxt) { 
+            referNumTxt = loadOutputFields(` (reference #: {{{Refer Number}}})`);
+        }
+        let hasExaminerNum = types[i]?.hasExaminerNum;
+        let hasExaminerName = types[i]?.hasExaminerName;
+        let toLineElem = document.getElementById("toLine");
+        //if (num.toUpperCase() === testName.toUpperCase() && issue) {
+            //console.log(types[i])
+            //if (!arr.includes(issue)) { arr.push(issue) }
+            if (indicates === "" && types[i]?.indicates) {
+                indicates = types[i].indicates;
+                indicates = fillValues(indicates,"inputs");
+                //let indText = indicates;
+                indicates = loadOutputFields(indicates);
+                let noticeIndicates = document?.getElementById("noticeIndicates") || null;
+                pcw.value = pcw.value.replace(/^- Notice indicates/m,`- Notice ${indicates}`);
+                if (noticeIndicates) {
+                    noticeIndicates.innerHTML = indicates;
+                }
+            }
+            if (document.getElementById("referenceText")) {
+                document.getElementById("referenceText").innerHTML = referNumTxt;
+            }
+            if (toLineElem) {
+                if (hasExaminerName && hasExaminerNum) {
+                    toLineElem.innerText = "To {{{Examiner Name}}} ({{{Examiner ID}}}):";
+                } else if (hasExaminerNum) {
+                    toLineElem.innerText = "To Tax Examiner ({{{Examiner ID}}}):";
+                } else {
+                    toLineElem.innerText = "To Whom It May Concern:";
+                }
+            }
+            if (taAdd && taAdd.value === "") {
+                taAdd.value = types[i]?.taAddress || "";
+            }
+            if (taFaxNum && taFaxNum.value === "") {
+                taFaxNum.value = types[i]?.taFaxNum || "";
+            }
+            let faxWarn = document.getElementById("faxWarn");
+            let fwTxt = hasFax ? " - Look for fax." : " - Don't expect fax.";
+            let cls = hasFax ? "green" : "red";
+            if (faxNote && hasFax) {
+                pcw.value = pcw.value.replace(/^- Fax number in notice\?$/m,"- Fax number in notice.");
+            } else {
+                pcw.value = pcw.value.replace(/^- Fax number in notice\?$/m,"- No fax number in notice.");
+            }
+            if (!faxWarn) {
+                taFax.previousElementSibling.innerHTML += `<span id="faxWarn" class="${cls}">${fwTxt}</span>`;
+            } else {
+                //faxWarn.remove();
+                faxWarn.innerText = fwTxt;
+                if (hasFax) {
+                    faxWarn.classList.remove("red")
+                    faxWarn.classList.add("green");
+                } else {
+                    faxWarn.classList.remove("green")
+                    faxWarn.classList.add("red");
+                }
+            }
+            if (types[i]?.banner) {
+                let hidBanner = document.querySelector("#banner.hidden");
+                if (hidBanner) {
+                    hidBanner.innerHTML = types[i].banner + "<br>";
+                    hidBanner.classList.remove("hidden");
+                }
+            } else {
+                let unhidBnr = document.querySelector("#banner:not(.hidden)");
+                if (unhidBnr) {
+                    unhidBnr.innerHTML = "";
+                    unhidBnr.classList.add("hidden");
+                }
+            }
+            if (ssnStatus) {
+                handleSSNNotes(ssnStatus);
+            }
+        //}
+    //}
+    /*if (arr.length > 0) {
+        if (noticeType.value === "") {
+            noticeType.value = arr.join(" / ");
+        }
+    }*/
+}
+
+function loadInputFields_old(htmlOrElem) { // 11.12.26
     if (!htmlOrElem) { return }
     let elem = null;
     let html = htmlOrElem;
@@ -290,9 +407,62 @@ function loadInputFields(htmlOrElem) { // 11.12.26
     return html;
 }
 
-function loadOutputField(html,name,value) {
+function loadInputFields(htmlOrElem) { // 12.31.26
+    if (!htmlOrElem) { return }
+    let elem = null;
+    let html = htmlOrElem;
+    if (htmlOrElem instanceof Element) {
+        elem = htmlOrElem;
+        html = elem.innerHTML;
+    }
+    let vars = html.matchAll(/\{\{\{(?!\!)([^}]+)\}\}\}/g);
+    vars = [...vars];
+    for (let v in vars) { // [[{{{A}}},"A"],[{{{B}}},"B"],[...]]
+        let vr = vars[v]; // [{{{A}}},"A"]
+        let vn = vr[1]; // "A"
+        buildInputField(vn);
+    }
+    vars = elem.querySelectorAll("[data-output]");
+    for (let el of vars) {
+        let vn = el.getAttribute("data-output");
+        buildInputField(vn);
+    }
+    if (elem) {
+        elem.innerHTML = html;
+    }
+    return html;
+}
+
+function buildInputField(varName) {
+    if (document.querySelector(`[data-input="${varName}"]`)) { return }
+    if (db.summTitles.includes(varName)) { return }
+    if (db.summData[varName] && db.summData[varName] !== "") { return }
+    let tr = document.createElement("tr");
+    let label = document.createElement("td");
+    label.innerText = varName;
+    let fieldData = document.createElement("td");
+    let input = document.createElement("input");
+    if (varName.match(/List/)) { input = document.createElement("textarea") }
+    let arr = varName.toLowerCase().split(/[\/_\- ]/g);
+    let id = arr[0];
+    arr.map((str,i) => {
+        if (i === 0) { return }
+        str = str.charAt(0).toUpperCase() + str.slice(1);
+        id += str;
+    });
+    input.id = id;
+    input.placeholder = varName;
+    input.setAttribute("data-input",varName);
+    fieldData.appendChild(input);
+    tr.appendChild(label);
+    tr.appendChild(fieldData);
+    document.getElementById("fields").appendChild(tr);
+    return tr; // to confirm success
+}
+
+function loadOutputField(html,name,value) { // not being used (12.2.26)
     if (!name) { return }
-    let varText = `{{{${name}}}}`;
+    let varText = `{{{${name}}}}`; //`\<${name}\>`;
     let outElem = document.querySelector(`[data-output="${name}"]`);
     let inpElem = document.querySelector(`[data-input="${name}"]`);
     if (inpElem && (value || value === "")) { inpElem.value = value }
@@ -334,23 +504,26 @@ function loadOutputFields(htmlOrElem) { // 11.12.26
         elem = htmlOrElem;
         html = elem.innerHTML;
     }
-    html = removeOutputVars(html); // remove {{{}}} dislayed in data-output element
+    //html = removeOutputVars(html); // remove {{{}}} dislayed in data-output element
+    //console.log(html.slice(0,20))
     let vars = html.matchAll(/\{\{\{(?!\!)([^}]+)\}\}\}/g);
     vars = [...vars];
     for (let v in vars) { // [[{{{A}}},"A"],[{{{B}}},"B"],[...]]
         let vr = vars[v]; // [{{{A}}},"A"]
         let name = vr[1]; // "A"
         let varText = vr[0]; //{{{A}}}
+        let newVarTxt = varText.replace(/\{\{\{/,"[").replace(/\}\}\}/,"]"); // <A>
+        //console.log(newVarTxt)
         let tag = "span";
-        console.log(name)
+        //console.log(name)
         if (db.summTitles.includes(name)) { continue }
-        console.log(varText)
+        //console.log(varText)
         if (getInput(name)?.tagName === "TEXTAREA") { tag = "div" }
-        let fill = `<${tag} data-output="${name}">${varText}</${tag}>`;
+        let fill = `<${tag} data-output="${name}">${newVarTxt}</${tag}>`;
         let patt = new RegExp(varText.replace(/[{}()\[\]\-.*?!:$/\\|]/g,"\\$&"),"g");
         html = html.replace(patt,fill);
     }
-    html = restoreOutputVars(html); // restore {{{}}} displayed in data-output element
+    //html = restoreOutputVars(html); // restore {{{}}} displayed in data-output element
     if (elem) {
         elem.innerHTML = html;
     }
@@ -400,7 +573,7 @@ function updateFromInput(elem,e) {
     if (!outs) { return }
     let value = elem.value.trim() || "";
     //let specVal = (db.special[name] && value) ? db.special[name](value,e) : (value || `{{{${name}}}}`);
-    let specVal = db.special[name] ? (db.special[name](value,e) || `{{{${name}}}}`) : (value || `{{{${name}}}}`);
+    let specVal = db.special[name] ? (db.special[name](value,e) || `[${name}]`) : (value || `[${name}]`);
     // (may need to allow db.special to process !value to allow 
     // for corrections due to deleting the value from the input)
     db.summData[name] = value.trim();
@@ -492,6 +665,7 @@ function fillOutputs(elem) { // 10.28.26
     for (let out of outs) {
         let name = out.getAttribute("data-output");
         let inp = getInput(name);
+        console.warn(`fillOutputs():\nname = "${name}"\nvalue = "${inp ? inp.value : "no input"}"`)
         // if inp is undefined, there is no input element of that name => set to summ val
         // if inp returns an input element, but its value == "" => set to summ val
         if (!inp || inp.value === "") {
@@ -626,7 +800,7 @@ function reLinesHandler(text) {
         let checkTitle = elem.parentElement?.innerText.replace(/^([^:]+): [^]+$/,"$1");
         allTitles.push(checkTitle);
     }
-    console.log(allTitles);
+    //console.log(allTitles);
     arr.forEach((ea) => {
         let title = ea[1];
         if (allTitles.includes(title)) { return }
@@ -1060,10 +1234,6 @@ function setUnsureStyles() {
                             ea.style = "";
                         });
                     }
-                    //e.currentTarget.style = "";
-                    /*if (parent.classList.contains("unsure") && parentMarked) {
-                        parent.style = "";
-                    }*/
                     if (!id) { return }
                     sureStatus[id] = true;
                 } else if (!isMarked) {
@@ -1074,10 +1244,6 @@ function setUnsureStyles() {
                             ea.style = "font-style: italic; color: blue;";
                         });
                     }
-                    //e.currentTarget.style = "font-style: italic; color: blue;";
-                    /*if (parent.classList.contains("unsure") && !parentMarked) {
-                        parent.style = "font-style: italic; color: blue;";
-                    }*/
                     if (!id) { return }
                     sureStatus[id] = false;
                 }
@@ -1288,7 +1454,7 @@ function nameMergeHandler(txt) {
         	outElems[0].innerText = txt; // only change the first (the one in RE)
 		}
     } else if (txt.match(/(\&(amp;|)| and )/) && !isBus) {
-        console.log("Two taxpayers.")
+        console.warn("Two taxpayers.")
         txt = txt.replace(/\&(amp;|)/,"and");
         txt = fixMidInitial(txt);
         txt = fixLastNames(txt);

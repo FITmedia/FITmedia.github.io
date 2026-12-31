@@ -293,6 +293,7 @@ db = {
                 let output = document.getElementById("output");
                 loadInputFields(output);
                 loadOutputFields(output);
+                setUnsureStyles();
                 fixAligns();
             }
             return num;
@@ -323,6 +324,7 @@ db = {
                 let output = document.getElementById("output");
                 loadInputFields(output);
                 loadOutputFields(output);
+                setUnsureStyles();
                 fixAligns();
             }
             return val;
@@ -821,7 +823,7 @@ db = {
         "California": { form: "CA-540", poa:"3520-PIT", agency: "California Franchise Tax Board" },
         "Colorado": { form: "DR 0104", agency: "Colorado Department of Revenue" },
         "Connecticut": { form: "CT-1040" },
-        "Delaware": { form: "PIT-RES", agency: "Division of Revenue" },
+        "Delaware": { form: "PIT-RES", agency: "Delaware Division of Revenue" },
         "Georgia": { form: "Form 500", poa: "RD-1061", agency: "Georgia Department of Revenue" },
         "Hawaii": { form: "N-15" },
         "Idaho": { form: "Form 40" },
@@ -830,10 +832,10 @@ db = {
         "Kansas": { form: "K-40", poa: "DO-10" },
         "Kentucky": { form: "Form 740" },
         "Maryland": { form: "502", poa: "548", agency: "Comptroller of Maryland" },
-        "Massachusetts": { form: "1", poa: "M-2848", agency: "Department of Revenue" },
+        "Massachusetts": { form: "1", poa: "M-2848", agency: "Massachusetts Department of Revenue" },
         "Michigan": { form: "MI-1040", agency: "Michigan Department of Treasury" },
         "Minnesota": { form: "M1"},
-        "Missouri": { form: "MO-1040" },
+        "Missouri": { form: "MO-1040", poa: "2827", agency: "Missouri Department of Revenue" },
         "New Jersey": { form: "NJ-1040" },
         "New Mexico": { form: "PIT-1" },
         "New York": { form: "IT-201", poa: "POA-1", agency: "New York State Department of Taxation and Finance" },
@@ -1036,7 +1038,7 @@ db = {
             } else if (tpTIN?.length === 10) {
                 closing = db.templates["Closing Business"]();
             }
-            return `<section data-template="Closing"><p style="text-align: justify;"><span style="font-family:Calibri; font-size: 12pt;">If you are aware of any additional information needed to complete this matter, please reach out as soon as possible. Thank you for your help in resolving this issue.</span></p><br>
+            return `<section data-template="Closing"><p style="text-align: justify;"><span style="font-family:Calibri; font-size: 12pt;">If you are aware of any additional information needed to complete this matter, please reach out as soon as possible. Thank you for your help in resolving this matter.</span></p><br>
             <p style="text-align: justify;"><span style="font-family:Calibri; font-size: 12pt;">Sincerely,</span></p><br>
             ${closing}</section>`;
         },
